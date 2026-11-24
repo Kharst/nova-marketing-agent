@@ -355,5 +355,12 @@
     "topic": "Handling material changes after a site visit",
     "opening": "When a site visit uncovers a material change — a roof obstruction, an unexpected load or a",
     "mode": "held"
+  },
+  {
+    "date": "2026-11-24",
+    "type": "industry_observer",
+    "topic": "Paperwork bottlenecks in SSEG projects",
+    "opening": "Solar installers need to keep track of many items before an SSEG application can be submit",
+    "mode": "held"
   }
 ]
