@@ -369,5 +369,12 @@
     "topic": "Secure client‑approval link for material changes",
     "opening": "When a roof inspection reveals a material change, installers can use Solar Intelligence to",
     "mode": "review"
+  },
+  {
+    "date": "2026-11-28",
+    "type": "conversation_starter",
+    "topic": "How do you manage client approvals for material changes?",
+    "opening": "When a roof inspection reveals a material change, installers often scramble to get client ",
+    "mode": "review"
   }
 ]
