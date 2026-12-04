@@ -404,5 +404,12 @@
     "topic": "Instant client‑approval links for material changes",
     "opening": "When a roof inspection reveals a material change, installers can send a secure approval li",
     "mode": "review"
+  },
+  {
+    "date": "2026-12-04",
+    "type": "conversation_starter",
+    "topic": "How do you prioritize install dates?",
+    "opening": "Scheduling installations can feel like juggling. When you finish a design, what’s the next",
+    "mode": "review"
   }
 ]
