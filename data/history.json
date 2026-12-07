@@ -425,5 +425,12 @@
     "topic": "Seeing which proposals turn into installs",
     "opening": "When a proposal sits idle, you can’t tell if the client is interested or if the paperwork ",
     "mode": "review"
+  },
+  {
+    "date": "2026-12-07",
+    "type": "industry_observer",
+    "topic": "Rooftop solar registration rules impact installers",
+    "opening": "New rooftop‑solar registration rules have been introduced in South Africa. Installers must",
+    "mode": "held"
   }
 ]
