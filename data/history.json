@@ -474,5 +474,12 @@
     "topic": "Real‑time proposal conversion tracking",
     "opening": "Seeing exactly where a proposal stalls can help installers manage their workflow more effi",
     "mode": "review"
+  },
+  {
+    "date": "2026-12-14",
+    "type": "conversation_starter",
+    "topic": "How do you handle on‑site design changes?",
+    "opening": "Design changes on a live site can throw a project off schedule. When a client asks for a d",
+    "mode": "review"
   }
 ]
