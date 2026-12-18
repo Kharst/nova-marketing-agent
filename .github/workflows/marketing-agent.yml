@@ -4,7 +4,7 @@ on:
   schedule:
     # Every day at 07:00 South African time. The script itself only posts
     # when the last post is at least MIN_DAYS (default 1) days old.
-    - cron: "0 5 * * *"
+    - cron: "0 5 * * 1-5"
   workflow_dispatch:
     inputs:
       force:
