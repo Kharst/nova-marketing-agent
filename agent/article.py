@@ -76,12 +76,37 @@ TOPICS = [
      "sources": ["resources/solar-intelligence-guide.html"]},
 ]
 
+RESI_KEYS = {"system-sizing", "proposal-numbers", "sseg-cape-town", "sseg-ekurhuleni", "proposal-that-sells",
+             "compliance", "site-visit", "closing-the-job", "battery-backup"}
+RETIRED = {"commercial-solar-12b"}   # replaced by the C&I topics below
+SEG_LABEL = {"ci": "Commercial & Industrial", "resi": "Residential & small commercial"}
+
+TOPICS += [
+    {"key": "ci-nersa-registration",
+     "angle": "How the 100 kW line decides whether a grid-connected solar project registers with its distributor or with NERSA",
+     "sources": ["agent/sources/ci-nersa-registration.md"]},
+    {"key": "ci-section-12b",
+     "angle": "How Section 12B treats commercial solar: the 1 megawatt line, the three-year write-off above it, and what to confirm with a tax adviser",
+     "sources": ["agent/sources/ci-section-12b.md"]},
+    {"key": "ci-load-study",
+     "angle": "Why a C&I solar design starts with the client's meter data: what an interval load study tells an EPC before a panel is placed",
+     "sources": ["agent/sources/ci-load-study.md"]},
+    {"key": "ci-offtaker-credit",
+     "angle": "Checking the customer before the design work: how an EPC can screen an offtaker's standing early and keep the decision on record",
+     "sources": ["agent/sources/ci-offtaker-credit.md"]},
+    {"key": "ci-change-orders",
+     "angle": "Handling change orders on a C&I build: the events that justify one, what to record, and how a decision is kept",
+     "sources": ["agent/sources/ci-change-orders.md"]},
+]
+for _t in TOPICS:
+    _t.setdefault("seg", "resi" if _t["key"] in RESI_KEYS else "ci")
+
 SCHEMA = """
 
 THIS TASK IS A WEBSITE ARTICLE, NOT A SOCIAL POST. Ignore the Format, Content types and Event rules
 sections above. All other rules above still apply (company voice, no invention, no prices, no first person).
 
-Write ONE article for South African solar installers, EPCs and electricians, built only from the source
+Write ONE article for the audience named in the user message, built only from the source
 material in the user message plus the product facts in the brief.
 
 Article rules:
@@ -91,7 +116,7 @@ Article rules:
 - Every fact, figure, standard and rule must come from the source material. If a detail is not in the
   sources, leave it out. Use only numbers that appear in the sources.
 - Never mention the partner programme, partner portal, partners, commissions or internal documents.
-  Address the reader directly as an installer.
+  Address the reader directly as an installer or EPC.
 - title: at most 65 characters INCLUDING spaces (count them), with the main search phrase used naturally.
 - Do not add ANY number that is not written in the source material: no estimates, averages, percentages
   or counts of your own. If you are not sure a number is in the sources, write the sentence without it.
@@ -118,7 +143,7 @@ Return ONLY a JSON object with exactly these keys:
 "bullets" may be an empty list. Use plain text only: no HTML, no markdown, no brackets."""
 
 BANNED = re.compile(
-    r"guarantee|number one|#1\b|best-in-class|revolutionary|game.?changer|supabase|\bRLS\b|"
+    r"guarantee|number one|#1\b|best-in-class|bankable|creditworth|approved by (a|the) lender|\bAI\b|revolutionary|game.?changer|supabase|\bRLS\b|"
     r"edge function|api key|our (customers|clients)|customers say|clients (tell|told) us|testimonial|"
     r"case study|\bpartner(s|ship)?\b|\bcommissions?\b|free trial|\bdiscounts?\b(?! rate| future| cash| the| each| them| these| those| expected)|per month|/month|"
     r"(?-i:\bR\s?\d)", re.I)
@@ -754,7 +779,9 @@ def render_article(a, date, stand):
 
 TAGS = {"system-sizing": ("Sizing", 0), "proposal-numbers": ("Proposals", 1), "proposal-that-sells": ("Proposals", 1),
         "compliance": ("Compliance", 2), "site-visit": ("Site visits", 3), "closing-the-job": ("Sales", 4),
-        "battery-backup": ("Batteries", 0), "commercial-solar-12b": ("Commercial", 3),         "sseg-cape-town": ("Municipalities", 2), "sseg-ekurhuleni": ("Municipalities", 2)}
+        "battery-backup": ("Batteries", 0), "commercial-solar-12b": ("Commercial", 3),         "sseg-cape-town": ("Municipalities", 2), "sseg-ekurhuleni": ("Municipalities", 2),
+        "ci-nersa-registration": ("Registration", 2), "ci-section-12b": ("Tax", 0), "ci-load-study": ("Load study", 1),
+        "ci-offtaker-credit": ("Risk", 4), "ci-change-orders": ("Construction", 3)}
 COLOURS = [("#D4AF37", "212,175,55"), ("#5AA9FF", "90,169,255"), ("#3DD6A8", "61,214,168"), ("#FF9F5A", "255,159,90"), ("#A98BFF", "169,139,255")]   # one accent: gold
 DECOR = '<div class="glow"></div><div class="read-progress" id="rp"></div>'
 PROGRESS_JS = ("<script>(function(){var b=document.getElementById('rp');if(!b)return;function f(){var h=document.documentElement,"
@@ -776,13 +803,14 @@ def tag_of(i):
 
 def render_index(items):
     pubs = sorted([i for i in items if i["status"] == "published"], key=lambda i: i["date"], reverse=True)
+    pubs.sort(key=lambda i: seg_of(i) != "ci")   # C&I first, newest first inside each group
     tiles = []
     for i in pubs:
         label, (c, cr) = tag_of(i)
         url = f'{site_url()}/articles/{esc(i["slug"])}'
         mins = f'<span class="time">{int(i["mins"])} min read</span>' if i.get("mins") else ""
         tiles.append(
-            f'<article class="tile" style="--c:{c};--cr:{cr}" data-tag="{esc(label)}" '
+            f'<article class="tile" style="--c:{c};--cr:{cr}" data-tag="{esc(SEG_LABEL[seg_of(i)])}" '
             f'data-t="{esc((i["title"] + " " + i["excerpt"]).lower())}">'
             f'<div class="tile-top"><span class="tag">{esc(label)}</span>{mins}</div>'
             f'<h2><a href="{url}">{esc(i["title"])}</a></h2><p class="x">{esc(i["excerpt"])}</p>'
@@ -797,7 +825,7 @@ def render_index(items):
                      '<span aria-hidden="true">&rarr;</span></a></div></article>')
     labels = []
     for i in pubs:
-        l = tag_of(i)[0]
+        l = SEG_LABEL[seg_of(i)]
         if l not in labels:
             labels.append(l)
     toolbar = ""
@@ -866,7 +894,26 @@ def update_sitemap(existing_xml, items):
 
 
 # ---------------------------------------------------------------- stages
+def seg_of(i):
+    """Which group an article belongs to: 'ci' or 'resi'."""
+    if i.get("segment") in SEG_LABEL:
+        return i["segment"]
+    return "resi" if i.get("topic_key", "") in RESI_KEYS else "ci"
+
+
 def pick_topic(items):
+    """Three C&I articles, then one residential and small commercial article, then repeat."""
+    used = {i.get("topic_key") for i in items}
+    last = [seg_of(i) for i in sorted(items, key=lambda i: i["date"])[-3:]]
+    want = "resi" if len(last) == 3 and "resi" not in last else "ci"
+    free = [t for t in TOPICS if t["key"] not in used and t["key"] not in RETIRED]
+    for t in free:
+        if t["seg"] == want:
+            return t
+    return free[0] if free else None
+
+
+def _pick_topic_old(items):
     used = {i.get("topic_key") for i in items}
     for t in TOPICS:
         if t["key"] not in used:
@@ -881,6 +928,9 @@ def build_context(topic, items):
     texts = []
     if topic:
         ctx["article_angle"] = topic["angle"]
+        ctx["audience"] = ("South African commercial and industrial solar EPCs and developers"
+                           if topic.get("seg") == "ci"
+                           else "South African residential and small commercial solar installers")
         for path in topic["sources"]:
             if path.startswith("agent/sources/"):
                 t = clean_source((ROOT / path).read_text())
@@ -977,7 +1027,7 @@ def generate():
     (QUEUE / f"{a['slug']}.html").write_text(render_article(a, TODAY, stand))
     key = topic["key"] if topic else "fresh-" + TODAY.isoformat()
     items.append({"slug": a["slug"], "title": a["title"], "excerpt": a["excerpt"],
-                  "date": TODAY.isoformat(), "topic_key": key, "status": "queued"})
+                  "date": TODAY.isoformat(), "topic_key": key, "status": "queued", "segment": topic["seg"] if topic else "ci"})
     save_articles(items)
     OUT.mkdir(exist_ok=True)
     wc = word_count(a)
@@ -1186,7 +1236,7 @@ def publish():
             i["mins"] = int(m.group(1))
     put_if_changed("articles/index.html", render_index(items).encode(), "Articles: update index")
     feed = [{"slug": i["slug"], "title": i["title"], "excerpt": i["excerpt"], "date": i["date"],
-             "topic_key": i.get("topic_key", ""), "mins": i.get("mins")}
+             "topic_key": i.get("topic_key", ""), "mins": i.get("mins"), "segment": seg_of(i)}
             for i in sorted((x for x in items if x["status"] == "published"),
                             key=lambda x: x["date"], reverse=True)]
     put_if_changed("articles/articles.json", json.dumps(feed, indent=2, ensure_ascii=False).encode(),
