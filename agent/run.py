@@ -27,6 +27,12 @@ SAST = dt.timezone(dt.timedelta(hours=2))
 TODAY = dt.datetime.now(SAST).date()
 TYPES = ["educator", "industry_observer", "product_demonstration",
          "conversation_starter", "founder_voice"]
+def segment_for(hist):
+    """Four posts in five are for C&I; every fifth is for residential and small commercial."""
+    return "resi" if len(hist) % 5 == 4 else "ci"
+
+
+SEGMENT_NAMES = {"ci": "commercial_industrial", "resi": "residential_small_commercial"}
 LOGO = ("https://zloxcqrhkcohheeixfns.supabase.co/storage/v1/object/public/"
         "pdf_proposals/logo%20storage/Nova%20Metrics%20Logo.png")
 
@@ -81,13 +87,13 @@ def gather():
             c["commit"]["message"].split("\n")[0][:140] for c in r.json()]
     except Exception as e:
         log("commits unavailable:", e)
-    for path in ("/", "/faq"):
+    for path in ("/", "/faq", "/products"):
         try:
             facts["live_site_text"][path] = page_text(site + path)
         except Exception as e:
             log("site page unavailable:", path, e)
     try:
-        q = "South Africa solar installers OR SSEG OR NERSA OR Eskom rooftop solar when:14d"
+        q = "South Africa commercial industrial solar OR NERSA OR Eskom OR wheeling OR SSEG OR rooftop solar when:14d"
         r = requests.get("https://news.google.com/rss/search", timeout=30,
                          params={"q": q, "hl": "en-ZA", "gl": "ZA", "ceid": "ZA:en"})
         root = ET.fromstring(r.content)
@@ -124,7 +130,7 @@ def llm(messages):
 
 # -------------------------------------------------------------- guardrails
 BANNED = re.compile(
-    r"guarantee|number one|#1\b|100\s?%|\bbugs?\b|\bfix(ed|es)?\b|\bpatch|edge function|"
+    r"guarantee|number one|#1\b|100\s?%\s+(accurate|compliant|certain|safe|reliable|sure)|bankable|creditworth|approved by (a|the) lender|\bAI\b|\bbugs?\b|\bfix(ed|es)?\b|\bpatch|edge function|"
     r"supabase|\bRLS\b|migration|api key|\bR\s?\d", re.I)
 
 
@@ -212,6 +218,7 @@ def generate():
     ctx = {
         "today": TODAY.isoformat(),
         "suggested_type": TYPES[len(hist) % len(TYPES)],
+        "segment": SEGMENT_NAMES[segment_for(hist)],
         "stand_number": stand or None,
         "events": evs,
         "recent_posts": [{"date": h["date"], "type": h["type"], "topic": h["topic"],
@@ -267,7 +274,7 @@ def generate():
         return
 
     mentions_event = bool(re.search(r"cape town|solar & storage", p["linkedin"] + p["facebook"], re.I))
-    tag = evs[0]["tag"] if (evs and mentions_event) else "NOVA METRICS · SOLAR INTELLIGENCE"
+    tag = evs[0]["tag"] if (evs and mentions_event) else "NOVA METRICS · C&I SOLAR" if segment_for(hist) == "ci" else "NOVA METRICS · SOLAR INTELLIGENCE"
     stamp = dt.datetime.now(SAST).strftime("%H%M%S")
     post_id = f"{TODAY.isoformat()}-{stamp}"
     name = f"{post_id}.jpg"
