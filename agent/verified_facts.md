@@ -20,6 +20,11 @@ How this file works
 
 ## Verified (add your own lines here, starting with VERIFIED:)
 # VERIFIED: <the claim in plain words> (checked: <document or website>, <date>)
+VERIFIED: Grid-connected embedded generation facilities with an installed capacity above 100 kW must register directly with NERSA, while facilities of 100 kW or less with a point of connection to the grid register with the distributor, which is Eskom or the licensed municipality. (checked: NERSA statement of 2 February 2026 as reported by SAnews and Engineering News, Dec 2026; read the original before relying on it)
+VERIFIED: Embedded generation facilities without a point of connection to the electricity grid are exempt from registration. (checked: NERSA statement of 2 February 2026 as reported by SAnews, Dec 2026)
+VERIFIED: NERSA published rules in Government Gazette No. 55793 on 27 November 2026 for distributors to keep a register of facilities of not more than 100 kW; facilities above 100 kW fall outside those rules and remain subject to NERSA's own registration or licensing framework. (checked: Government Gazette 55793 and NERSA's explanatory note as reported by Green Building Africa, Dec 2026)
+VERIFIED: Under section 12B of the Income Tax Act, photovoltaic solar energy not exceeding 1 megawatt used in a trade gets a deduction of 100% of the cost in the year it is brought into use, and photovoltaic solar energy above 1 megawatt is deducted 50%, 30% and 20% over three years. (checked: SARS ruling BCR 085 of 9 December 2022, Cliffe Dekker Hofmeyr tax alert, SARS guide IT39 as recorded in CI_EPC_SPEC Section 7, Dec 2026; a tax adviser should confirm)
+VERIFIED: The enhanced section 12BA allowance of 125% applied to assets brought into use on or after 1 March 2023 and before 1 March 2025, and it no longer applies to assets brought into use from 1 March 2025. (checked: BusinessTech report of 29 March 2024 and CI_EPC_SPEC Section 7, Dec 2026)
 VERIFIED: Since 1 October 2023 every solar PV system on a City of Cape Town supply point, with or without batteries, is treated as grid-tied, so off-grid and standby PV systems are no longer accepted; solar PV geysers are the one off-grid type still allowed. (checked: City of Cape Town SSEG requirements, Oct 2026)
 VERIFIED: The City of Cape Town requires the SSEG application to be signed by the property owner; if an installer applies on the owner's behalf, an approved letter of proxy must be attached. (checked: City of Cape Town SSEG requirements, Oct 2026)
 VERIFIED: Applications to the City of Cape Town are made on its online SSEG application platform. (checked: City of Cape Town SSEG requirements, Oct 2026)
@@ -48,7 +53,7 @@ NEVER: Do not say Solar Intelligence ensures, certifies or guarantees legal or r
 ## Pending review (add or remove lines starting with PENDING:)
 PENDING: Specific yield of 1,700 kWh/kWp/yr attributed to the SAURAN Solar Atlas, with an 80% performance ratio and 97% availability.
 PENDING: Tariff escalation of 8.76% (2026), 8.83% (2027) and about 5% a year after, attributed to NERSA's multi-year price determination.
-PENDING: Section 12B tax treatment: 100% first-year write-off for systems up to 1MW, 50/30/20 over three years above 1MW.
+PENDING: Whether the one megawatt limit in Section 12B is measured on the AC or the DC side of the system, and whether several systems count together.
 PENDING: Panel degradation of 0.55% a year attributed to IEC 61215 (check what IEC 61215 actually covers before anyone cites it).
 PENDING: Systems classed as NERSA SSEG Category A and B.
 
