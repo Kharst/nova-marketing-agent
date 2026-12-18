@@ -300,7 +300,7 @@ def publish():
     r = requests.post(env("MAKE_WEBHOOK_URL"), json=payload, timeout=60)
     r.raise_for_status()
     hist = load_history()
-    hist.append({"
+    hist.append({"date": p["date"], "type": p["type"], "topic": p["topic"], "segment": p.get("segment", ""),
                  "opening": p["linkedin"].strip().split("\n")[0][:90], "mode": payload["mode"]})
     HIST.write_text(json.dumps(hist, indent=2, ensure_ascii=False))
     PENDING.unlink()
