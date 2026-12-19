@@ -33,6 +33,14 @@ def segment_for(hist):
 
 
 SEGMENT_NAMES = {"ci": "commercial_industrial", "resi": "residential_small_commercial"}
+
+
+def writer_ledger(seg):
+    """C&I posts do not need the residential municipal lines in the prompt; the editor still sees the full ledger."""
+    led = editor.ledger_lines()
+    if seg == "ci":
+        led = dict(led, verified=[v for v in led["verified"] if not re.search(r"City of (Cape Town|Ekurhuleni)", v)])
+    return led
 LOGO = ("https://zloxcqrhkcohheeixfns.supabase.co/storage/v1/object/public/"
         "pdf_proposals/logo%20storage/Nova%20Metrics%20Logo.png")
 
@@ -84,12 +92,12 @@ def gather():
                          params={"since": since, "per_page": 50}, headers=hdr, timeout=30)
         r.raise_for_status()
         facts["recent_product_changes"] = [
-            c["commit"]["message"].split("\n")[0][:140] for c in r.json()]
+            c["commit"]["message"].split("\n")[0][:100] for c in r.json()[:25]]
     except Exception as e:
         log("commits unavailable:", e)
     for path in ("/", "/faq", "/products"):
         try:
-            facts["live_site_text"][path] = page_text(site + path)
+            facts["live_site_text"][path] = page_text(site + path, {"/": 2000, "/faq": 2000}.get(path, 3500))
         except Exception as e:
             log("site page unavailable:", path, e)
     try:
@@ -97,7 +105,7 @@ def gather():
         r = requests.get("https://news.google.com/rss/search", timeout=30,
                          params={"q": q, "hl": "en-ZA", "gl": "ZA", "ceid": "ZA:en"})
         root = ET.fromstring(r.content)
-        facts["industry_headlines"] = [i.findtext("title") for i in root.iter("item")][:10]
+        facts["industry_headlines"] = [i.findtext("title") for i in root.iter("item")][:6]
     except Exception as e:
         log("news unavailable:", e)
     return facts
@@ -222,8 +230,8 @@ def generate():
         "stand_number": stand or None,
         "events": evs,
         "recent_posts": [{"date": h["date"], "type": h["type"], "topic": h["topic"],
-                          "opening": h["opening"]} for h in hist[-12:]],
-        "verified_facts": editor.ledger_lines(),
+                          "opening": h["opening"]} for h in hist[-8:]],
+        "verified_facts": writer_ledger(segment_for(hist)),
         **facts,
     }
     corpus = brand + json.dumps(evs) + stand + json.dumps(facts["live_site_text"]) + json.dumps(editor.ledger_lines())
