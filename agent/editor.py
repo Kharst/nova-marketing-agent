@@ -29,7 +29,8 @@ BRAND = AGENT / "brand.md"
 OK = ("ok", "researched_ok")
 OFFICIAL = ("nersa.org.za", "eskom.co.za", "sabs.co.za", "gov.za", "energy.gov.za", "sars.gov.za",
             "capetown.gov.za", "joburg.org.za", "tshwane.gov.za", "sapvia.co.za", "saiee.org.za",
-            "ewseta.org.za", "iec.ch")
+            "ewseta.org.za", "iec.ch", "irena.org", "iea.org", "worldbank.org", "afdb.org", "au.int", "sapp.co.za",
+            "gpwonline.co.za", "unfccc.int")
 
 REG = re.compile(r"\b(NRS|SANS|NERSA|Eskom|IEC|SARS|POPIA|SABS|SSEG|Section\s*12B|municipal\w*|by-?laws?|"
                  r"regulat\w*|standards?|complian\w*|compliant|legislat\w*|legal\w*|licen[cs]\w*|"
@@ -169,7 +170,7 @@ Find every claim in the draft that:
 Also cover every sentence listed in must_check_sentences.
 
 Give each claim a status:
-- "ok": backed by an exact quote. A regulatory claim is ok ONLY if a line in verified_facts says it.
+- "ok": backed by an exact quote. A regulatory claim is ok ONLY if a line in verified_facts says it, or a passage in source_material marked [official] says it. A passage marked [industry] can only back a statement that names the body that said it.
   Technical, financial and product claims are ok if product_facts or source_material says it.
   Put the exact quote (10 to 30 words, copied word for word) in "evidence".
 - "never": the claim matches something in never_say.
@@ -194,10 +195,11 @@ Never invent a url or a quote. Return ONLY JSON:
 
 
 # ------------------------------------------------------------------- review
-def _enforce(claims, verified, product, source):
+def _enforce(claims, verified, product, source, official="", industry=""):
     """Re-check every 'ok' against the real text; downgrade anything the model could not quote."""
     v_norm = [norm(x) for x in verified]
     other = norm(product + " " + source)
+    off, ind = norm(official), norm(industry)
     out = []
     for c in claims:
         if not isinstance(c, dict):
@@ -210,7 +212,10 @@ def _enforce(claims, verified, product, source):
             if len(q) < 15:
                 c["status"] = "unsupported"
             elif c["kind"] == "regulatory":
-                if not any(q in v for v in v_norm):
+                if not any(q in v for v in v_norm) and not (off and q in off) and not (
+                        ind and q in ind and re.search(
+                            r"\b(said|says|according to|welcomed|estimated|reports?|reported|published|noted|argued)\b",
+                            c["text"], re.I)):
                     c["status"] = "unsupported"
             elif q not in other and not any(q in v for v in v_norm):
                 c["status"] = "unsupported"
@@ -220,12 +225,19 @@ def _enforce(claims, verified, product, source):
     return out
 
 
-def review(text, source_text="", pushback=None, writer_model="", kind="post"):
+def _relevant(lines, text, cap):
+    """Show the model only the ledger lines that share words with the draft (the full ledger still checks quotes)."""
+    words = set(re.findall(r"[a-z]{5,}", text.lower()))
+    ranked = sorted(lines, key=lambda l: -len(words & set(re.findall(r"[a-z]{5,}", l.lower()))))
+    return ranked[:cap]
+
+
+def review(text, source_text="", pushback=None, writer_model="", kind="post", official="", industry=""):
     """Check a draft. Returns {ok, claims, open, unavailable}."""
     verified, never = ledger()
     product = product_facts()
-    payload = {"draft": text, "verified_facts": verified, "never_say": [d for d, _ in never],
-               "product_facts": product, "source_material": source_text[:4500],
+    payload = {"draft": text, "verified_facts": _relevant(verified, text + " " + source_text[:2000], 12), "never_say": [d for d, _ in never],
+               "product_facts": product, "source_material": source_text[:(7000 if kind == "article" else 4500)],
                "must_check_sentences": must_check_sentences(text)}
     if pushback:
         payload["writer_pushback"] = pushback
@@ -235,7 +247,7 @@ def review(text, source_text="", pushback=None, writer_model="", kind="post"):
     except RuntimeError as e:
         log(e)
         return {"ok": False, "unavailable": True, "claims": [], "open": []}
-    claims = _enforce(res.get("claims", []), verified, product, source_text)
+    claims = _enforce(res.get("claims", []), verified, product, source_text, official, industry)
 
     # research whatever is still unproven (needs a search key; otherwise it stays unproven)
     todo = [c for c in claims if c["status"] == "unsupported" and c["kind"] in
