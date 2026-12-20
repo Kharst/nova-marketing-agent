@@ -1,0 +1,109 @@
+{
+  "_help": "Approved sources for the weekly article agent. 'official' domains can back statements about what a law, regulator or agency says. 'industry' domains can only back statements that name who said it. Add a domain or a topic here; no code change is needed. Each topic needs at least 2 pages that load.",
+  "official_domains": [
+    "nersa.org.za", "eskom.co.za", "sars.gov.za", "gov.za", "gpwonline.co.za", "sabs.co.za", "iec.ch",
+    "irena.org", "iea.org", "worldbank.org", "afdb.org", "au.int", "sapp.co.za", "unfccc.int"
+  ],
+  "industry_domains": [
+    "sapvia.co.za", "saiee.org.za", "globalsolarcouncil.org", "ember-energy.org"
+  ],
+  "publishers": {
+    "sanews.gov.za": "SAnews (South African Government News Agency)",
+    "sars.gov.za": "SARS",
+    "nersa.org.za": "NERSA",
+    "eskom.co.za": "Eskom",
+    "gov.za": "South African Government",
+    "irena.org": "IRENA",
+    "iea.org": "IEA",
+    "worldbank.org": "World Bank",
+    "afdb.org": "African Development Bank",
+    "sapp.co.za": "Southern African Power Pool",
+    "ember-energy.org": "Ember",
+    "sapvia.co.za": "SAPVIA",
+    "globalsolarcouncil.org": "Global Solar Council"
+  },
+  "retire": ["commercial-solar-12b"],
+  "topics": [
+    {
+      "key": "ci-nersa-registration", "seg": "ci", "scope": "south-africa",
+      "angle": "How the 100 kW line decides whether a grid-connected solar project registers with its distributor or with NERSA",
+      "keywords": ["register", "registration", "NERSA", "distributor", "embedded generation", "point of connection", "100kW"],
+      "urls": [
+        "https://www.sanews.gov.za/node/79390",
+        "https://www.eskom.co.za/Whatweredoing/SSEG/Pages/default.aspx",
+        "https://sapvia.co.za/sapvia-welcomes-nersa-sseg-register-rules/"
+      ]
+    },
+    {
+      "key": "ci-section-12b", "seg": "ci", "scope": "south-africa",
+      "angle": "How Section 12B treats commercial solar: the 1 megawatt line, the three-year write-off above it, and what to confirm with a tax adviser",
+      "keywords": ["12B", "allowance", "deduction", "photovoltaic", "megawatt", "brought into use"],
+      "urls": [
+        "https://www.sars.gov.za/legal-pub-guide-it39-guide-on-the-allowances-and-deductions-relating-to-assets-used-in-the-generation-of-electricity",
+        "https://www.sars.gov.za/legal-r-bcr-085-en-commandite-partnerships-investing-in-photovoltaic-solar-energy-plants",
+        "https://www.sars.gov.za/legal-lprep-draft-2024-24-draft-guide-allowances-and-deductions-relating-to-assets-used-in-the-generation-of-electricity-30-july-2024"
+      ]
+    },
+    {
+      "key": "ci-wheeling-market", "seg": "ci", "scope": "south-africa",
+      "angle": "Wheeling in South Africa: what Eskom's wheeling and net-billing policy and the government's wheeling rules say for commercial and industrial customers",
+      "keywords": ["wheeling", "net billing", "third party", "time of use", "TOU", "NERSA", "network charges", "licensed"],
+      "urls": [
+        "https://www.eskom.co.za/distribution/wp-content/uploads/2026/07/Wheeling-of-Energy-and-Net-billing-policy.pdf",
+        "https://www.sanews.gov.za/node/74658",
+        "https://www.eskom.co.za/distribution/wp-content/uploads/2025/08/Third-Party-and-Net-billing-Wheeling-of-Energy-Policy.pdf",
+        "https://www.eskom.co.za/distribution/wp-content/uploads/2022/07/20220721-Wheeling-concept_Introduction.final_.pdf"
+      ]
+    },
+    {
+      "key": "ci-pricing-policy", "seg": "ci", "scope": "south-africa",
+      "angle": "South Africa's Revised Electricity Pricing Policy and NERSA's wholesale pricing paper: what the gazetted documents say about tariffs and what commercial and industrial buyers should watch",
+      "keywords": ["tariff", "pricing", "cost-reflective", "commercial", "industrial", "wholesale", "NERSA", "consultation"],
+      "urls": [
+        "https://www.gov.za/sites/default/files/gcis_document/202608/55257gon7852.pdf",
+        "https://www.gov.za/sites/default/files/gcis_document/202605/54738gon7512.pdf",
+        "https://www.gov.za/node/826906"
+      ]
+    },
+    {
+      "key": "ci-africa-solar-market", "seg": "ci", "scope": "africa",
+      "angle": "Africa's solar growth: what IRENA's 2025 capacity statistics show for Africa and the world, and why other estimates of African solar are so much higher",
+      "keywords": ["Africa", "capacity", "solar", "IRENA", "estimates", "distributed", "GW", "2025"],
+      "urls": [
+        "https://www.irena.org/News/pressreleases/2026/Apr/Near-700-GW-Surge-in-2025-Proves-Renewable-Energy-Resilience",
+        "https://testing.irena.org/News/pressreleases/2026/Apr/Near-700-GW-Surge-in-2025-Proves-Renewable-Energy-Resilience",
+        "https://ember-energy.org/latest-insights/the-take-off-in-african-solar-that-official-statistics-cant-yet-see/"
+      ]
+    },
+    {
+      "key": "resi-sseg-register", "seg": "resi", "scope": "south-africa",
+      "angle": "What NERSA's new register rules for systems of 100 kW or less mean for installers and their customers",
+      "keywords": ["register", "distributor", "100kW", "disconnect", "inverter", "rooftop", "certificate of compliance", "off-grid"],
+      "urls": [
+        "https://www.sanews.gov.za/node/79390",
+        "https://sapvia.co.za/sapvia-welcomes-nersa-sseg-register-rules/",
+        "https://www.eskom.co.za/Whatweredoing/SSEG/Pages/default.aspx"
+      ]
+    },
+    {
+      "key": "resi-net-billing", "seg": "resi", "scope": "south-africa",
+      "angle": "Net billing for customers who generate their own power: what Eskom's policy says about offsetting own generation at the same point of supply",
+      "keywords": ["net billing", "offset", "own generation", "point of supply", "residential", "small", "tariff", "export"],
+      "urls": [
+        "https://www.eskom.co.za/distribution/wp-content/uploads/2026/07/Wheeling-of-Energy-and-Net-billing-policy.pdf",
+        "https://www.eskom.co.za/distribution/wp-content/uploads/2025/08/Third-Party-and-Net-billing-Wheeling-of-Energy-Policy.pdf",
+        "https://www.sanews.gov.za/node/74658"
+      ]
+    },
+    {
+      "key": "resi-africa-growth", "seg": "resi", "scope": "global",
+      "angle": "Record solar growth in Africa and worldwide: what the 2025 numbers say and what they mean for South African installers",
+      "keywords": ["Africa", "global", "solar", "capacity", "2025", "growth", "distributed", "rooftop", "GW"],
+      "urls": [
+        "https://www.irena.org/News/pressreleases/2026/Apr/Near-700-GW-Surge-in-2025-Proves-Renewable-Energy-Resilience",
+        "https://testing.irena.org/News/pressreleases/2026/Apr/Near-700-GW-Surge-in-2025-Proves-Renewable-Energy-Resilience",
+        "https://ember-energy.org/latest-insights/the-take-off-in-african-solar-that-official-statistics-cant-yet-see/"
+      ]
+    }
+  ]
+}
