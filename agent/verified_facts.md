@@ -49,6 +49,9 @@ NEVER: Do not say NRS 097-2-1 sets, defines or requires a DC/AC ratio range (suc
 NEVER: Do not say a system is "NRS 097-2-1 compliant" or that Solar Intelligence makes a system compliant. || NRS\s*097[-\s]?2[-\s]?1[^.\n]{0,40}(compliant|complies|compliance)|(compliant|complies|compliance)[^.\n]{0,40}NRS\s*097
 NEVER: Do not promise that a municipality, Eskom or NERSA will approve or register a system. || (will|guarantee[sd]?|ensures?)\s+(be\s+)?(approved|registered|accepted)|guarantee[^.\n]{0,80}(approv|regist|NERSA|Eskom|municipal)
 NEVER: Do not say Solar Intelligence ensures, certifies or guarantees legal or regulatory compliance. || (certif(y|ies|ied)|ensures?|guarantees?)\s+(full\s+)?(legal\s+|regulatory\s+)?compliance
+NEVER: Do not say Solar Intelligence keeps compliance records or helps installers stay compliant. || (compliance\s+records?)|((stay|stays|staying|remain|remains|keep|keeps)\s+(you\s+|your\s+\w+\s+|them\s+)?compliant)
+NEVER: Do not say a design or product "meets" a standard or NRS 097-2-1. || (meets?|meeting)\s+(the\s+)?(requirements\s+of\s+)?(NRS|SANS|NERSA|standards?)
+NEVER: Do not publish the platform's default modelling inputs. || (\d[\d,\.]*\s*kWh\s*/\s*kWp)|(performance\s+ratio\s+of\s+\d)|(availability\s+of\s+\d)|(escalat\w+\s+(of|at)\s+\d)|(degradation\s+(of|at)\s+\d)|(discount\s+rate\s+of\s+\d)
 
 ## Pending review (add or remove lines starting with PENDING:)
 PENDING: Specific yield of 1,700 kWh/kWp/yr attributed to the SAURAN Solar Atlas, with an 80% performance ratio and 97% availability.

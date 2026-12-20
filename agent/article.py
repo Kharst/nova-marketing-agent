@@ -78,7 +78,7 @@ TOPICS = [
 
 RESI_KEYS = {"system-sizing", "proposal-numbers", "sseg-cape-town", "sseg-ekurhuleni", "proposal-that-sells",
              "compliance", "site-visit", "closing-the-job", "battery-backup"}
-RETIRED = {"commercial-solar-12b"}   # replaced by the C&I topics below
+RETIRED = {"commercial-solar-12b", "compliance"}   # 12b is replaced by the C&I topics below; "compliance" is retired because Nova Metrics is software, not a compliance body
 SEG_LABEL = {"ci": "Commercial & Industrial", "resi": "Residential & small commercial"}
 
 TOPICS += [
@@ -98,8 +98,31 @@ TOPICS += [
      "angle": "Handling change orders on a C&I build: the events that justify one, what to record, and how a decision is kept",
      "sources": ["agent/sources/ci-change-orders.md"]},
 ]
+TOPICS += [
+    {"key": "ci-qualification",
+     "angle": "Qualifying a C&I site and customer before the design work starts: the roof, lease tenure, access and structural load, and a clear pass, flag or fail on record",
+     "sources": ["agent/sources/ci-qualification.md"]},
+    {"key": "ci-yield-p50-p90",
+     "angle": "What P50 and P90 mean on a C&I solar project and why a client and a funder both need to see the range, not a single number",
+     "sources": ["agent/sources/ci-yield-p50-p90.md"]},
+    {"key": "ci-ppa-or-purchase",
+     "angle": "Capital purchase, PPA or lease for a commercial client: what changes for the client, the EPC and the funder, and how to compare them on one cash-flow basis",
+     "sources": ["agent/sources/ci-ppa-or-purchase.md"]},
+    {"key": "ci-lender-package",
+     "angle": "What a funder wants from a C&I solar project file, and how an EPC can build it once from the project record instead of for every request",
+     "sources": ["agent/sources/ci-lender-package.md"]},
+    {"key": "ci-construction-tracking",
+     "angle": "Tracking a C&I build against the contract: milestones planned back from completion, red, amber and green status, weekly reports and handover records",
+     "sources": ["agent/sources/ci-construction-tracking.md"]},
+]
 for _t in TOPICS:
     _t.setdefault("seg", "resi" if _t["key"] in RESI_KEYS else "ci")
+
+# Order of the C&I articles: product and process topics first, rule-based topics (NERSA, section 12B) last,
+# so the first articles describe what an EPC does and what the platform organises, not what a regulator says.
+_CI_ORDER = ["ci-load-study", "ci-qualification", "ci-yield-p50-p90", "ci-ppa-or-purchase", "ci-offtaker-credit",
+             "ci-lender-package", "ci-change-orders", "ci-construction-tracking", "ci-nersa-registration", "ci-section-12b"]
+TOPICS.sort(key=lambda t: _CI_ORDER.index(t["key"]) if t["key"] in _CI_ORDER else -1)
 
 SCHEMA = """
 
@@ -117,6 +140,12 @@ Article rules:
   sources, leave it out. Use only numbers that appear in the sources.
 - Never mention the partner programme, partner portal, partners, commissions or internal documents.
   Address the reader directly as an installer or EPC.
+- Never publish the platform's modelling inputs or default values: no yield per kWp, performance ratio,
+  availability, tariff escalation, degradation, discount rate, O&M, battery or round-trip figures, and no
+  thresholds the platform uses. Say that the installer types these inputs and cites their source.
+- Never describe Solar Intelligence as keeping compliance records, making a system compliant or checking that
+  a system "meets" a standard. Describe the information it organises, never a regulatory outcome.
+- For C&I articles, close by inviting the reader to request a walkthrough. Never mention free trials or sign-up.
 - title: at most 65 characters INCLUDING spaces (count them), with the main search phrase used naturally.
 - Do not add ANY number that is not written in the source material: no estimates, averages, percentages
   or counts of your own. If you are not sure a number is in the sources, write the sentence without it.
@@ -145,7 +174,7 @@ Return ONLY a JSON object with exactly these keys:
 BANNED = re.compile(
     r"guarantee|number one|#1\b|best-in-class|bankable|creditworth|approved by (a|the) lender|\bAI\b|revolutionary|game.?changer|supabase|\bRLS\b|"
     r"edge function|api key|our (customers|clients)|customers say|clients (tell|told) us|testimonial|"
-    r"case study|\bpartner(s|ship)?\b|\bcommissions?\b|free trial|\bdiscounts?\b(?! rate| future| cash| the| each| them| these| those| expected)|per month|/month|"
+    r"case study|compliance records?|(stay|stays|staying|remain|remains|keep|keeps)\s+(you\s+|your\s+\w+\s+|them\s+)?compliant|\bpartner(s|ship)?\b|\bcommissions?\b|free trial|\bdiscounts?\b(?! rate| future| cash| the| each| them| these| those| expected)|per month|/month|"
     r"(?-i:\bR\s?\d)", re.I)
 
 
@@ -656,7 +685,7 @@ def nice_date(d):
     return f"{d.day} {d.strftime('%B %Y')}"
 
 
-NAV = [("Platform", "/products"), ("How it works", "/#job-portal"), ("Pricing", "/#pricing"),
+NAV = [("Platform", "/products"), ("Pricing", "/products#pricing"), ("Residential installers", "/residential"),
        ("Articles", "/articles/"), ("About", "/about"), ("Contact", "/contact")]
 
 MENU_JS = ("<script>(function(){var b=document.querySelector('.nav-hamburger'),m=document.querySelector('.mobile-menu');"
@@ -667,7 +696,7 @@ MENU_JS = ("<script>(function(){var b=document.querySelector('.nav-hamburger'),m
 
 
 def top(page_title):
-    """The site header, identical to the main pages: six links, Sign in, Start free trial."""
+    """The site header, identical to the main pages: six links, Sign in, Request a walkthrough."""
     links = "".join(f'<li><a href="{h}">{esc(t)}</a></li>' for t, h in NAV)
     return (f'<header><a href="/" class="brand"><img src="{LOGO}" alt="Nova Metrics" class="brand-mark">'
             f'<div class="brand-text"><div class="brand-name">Nova Metrics</div>'
@@ -676,7 +705,7 @@ def top(page_title):
             f'document.body.classList.toggle(\'menu-open\')" aria-label="Menu">☰</button>'
             f'<div class="mobile-menu"><nav><ul>{links}</ul></nav>'
             f'<div class="nav-actions"><a href="/solar-intelligence" class="btn">Sign in</a>'
-            f'<a href="/register" class="btn btn-solid">Start free trial</a></div></div></header>' + MENU_JS)
+            f'<a href="mailto:sales@novametricsgroup.com?subject=C%26I%20walkthrough" class="btn btn-solid">Request a walkthrough</a></div></div></header>' + MENU_JS)
 
 
 def foot():
@@ -684,12 +713,12 @@ def foot():
     return (f'<footer><div class="wrap"><div class="footer-grid"><div>'
             f'<a href="/" class="brand"><img src="{LOGO}" alt="Nova Metrics" class="brand-mark">'
             f'<div class="brand-text"><div class="brand-name">Nova Metrics</div></div></a>'
-            f'<p class="footer-desc">Solar Intelligence: the end-to-end operations platform for South African solar installers.</p></div>'
+            f'<p class="footer-desc">Solar Intelligence: software for C&amp;I solar EPCs and for residential and small commercial installers.</p></div>'
             f'<div class="footer-col"><h5>Platform</h5><a href="/products">Solar Intelligence</a>'
-            f'<a href="/#job-portal">How it works</a><a href="/#pricing">Pricing</a></div>'
+            f'<a href="/products#pricing">Pricing</a><a href="/solar-intelligence">Sign in</a></div>'
             f'<div class="footer-col"><h5>Company</h5><a href="/about">About</a><a href="/faq">FAQ</a>'
             f'<a href="/articles/">Articles</a><a href="/partner-apply">Partners</a><a href="/contact">Contact</a></div>'
-            f'<div class="footer-col"><h5>Contact</h5><a href="mailto:info@novametricsgroup.com">info@novametricsgroup.com</a>'
+            f'<div class="footer-col"><h5>Contact</h5><a href="mailto:sales@novametricsgroup.com">sales@novametricsgroup.com</a>'
             f'<a href="tel:+27677167716">+27 67 716 7716</a></div></div>'
             f'<div class="footer-bottom"><span>© 2026 Nova Metrics. All rights reserved. '
             f'<a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of service</a></span>'
@@ -724,8 +753,8 @@ def render_article(a, date, stand):
         body.append(f'<div class="qa"><h3>{esc(f["q"])}</h3><p>{esc(f["a"])}</p></div>')
     body.append("</div>")
     cta = (f'<div class="box"><p><strong style="color:var(--white)">{esc(a["closing"])}</strong></p>'
-           f'<a class="btn btn-solid" href="{site_url()}/solar-intelligence">See Solar Intelligence</a>'
-           f'<a class="btn" href="{site_url()}/contact">Talk to us</a></div>')
+           f'<a class="btn btn-solid" href="mailto:sales@novametricsgroup.com?subject=C%26I%20walkthrough">Request a walkthrough</a>'
+           f'<a class="btn" href="{site_url()}/products">See the platform</a></div>')
     ld = [{
         "@context": "https://schema.org", "@type": "Article", "headline": a["title"],
         "description": a["meta_description"], "datePublished": date.isoformat(),
@@ -853,14 +882,14 @@ def render_index(items):
 <main class="art-list">
 <div class="art-hero">
 <div class="eyebrow">Nova Metrics &middot; Insights</div>
-<h1>Articles for South African <span class="grad">solar installers</span></h1>
+<h1>Articles for South African <span class="grad">solar EPCs and installers</span></h1>
 <p>{esc(desc)}</p>
 </div>
 {toolbar}
 <div class="grid">{cards}</div>
 <p class="nomatch" id="nomatch">Nothing matches that search yet.</p>
-<div class="band"><h2>See the numbers for yourself</h2><p>Solar Intelligence turns a site's details into a clear, client-ready proposal.</p>
-<a class="btn btn-solid" href="/solar-intelligence">See Solar Intelligence</a><a class="btn" href="/register">Start free trial</a></div>
+<div class="band"><h2>Bring us your next C&amp;I project</h2><p>Solar Intelligence carries a commercial or industrial solar project from load study to operation in one record.</p>
+<a class="btn btn-solid" href="mailto:sales@novametricsgroup.com?subject=C%26I%20walkthrough">Request a walkthrough</a><a class="btn" href="/products">See the platform</a></div>
 </main>
 {foot()}{FILTER_JS}
 </body>
@@ -1079,8 +1108,8 @@ MINS_RE = re.compile(r"(\d+) min read")
 
 CTA_RE = re.compile(r'<a class="btn btn-solid" href="[^"]*/solar-intelligence">See Solar Intelligence</a>\s*'
                     r'<a class="btn" href="[^"]*/contact">Talk to us</a>')
-CTA_NEW = ('<a class="btn btn-solid" href="/#book-walkthrough">Book a walkthrough</a>'
-           '<a class="btn" href="/register">Start free trial</a>')
+CTA_NEW = ('<a class="btn btn-solid" href="mailto:sales@novametricsgroup.com?subject=C%26I%20walkthrough">Request a walkthrough</a>'
+           '<a class="btn" href="/products">See the platform</a>')
 ACCENTS = ["", "blue", "teal", "orange", "violet"]
 H2_RE = re.compile(r"<h2>(.*?)</h2>", re.S)
 CANON_RE = re.compile(r'rel="canonical" href="[^"]*/articles/([^"/]+)"')
@@ -1156,12 +1185,17 @@ def add_glance(page):
     return re.sub(r'(<p class="lead">.*?</p>)', lambda m: m.group(1) + box, page, count=1, flags=re.S)
 
 
+OLD_CTA_RE = re.compile(r'<a class="btn btn-solid" href="/#book-walkthrough">Book a walkthrough</a>\s*'
+                        r'<a class="btn" href="/register">(?:Start free trial|Get started)</a>')
+
+
 def refresh_chrome(page):
     """Current look, plus the booking button, topic colour and contents box."""
     page = refresh_base(page)
     page = CTA_RE.sub(CTA_NEW, page)
+    page = OLD_CTA_RE.sub(CTA_NEW, page)
     page = accent(page)
-    return add_glance(add_toc(page)).replace('class="btn" href="/register">Start free trial</a>', 'class="btn" href="/register">Get started</a>') #     return add_glance(page)
+    return add_glance(add_toc(page)) #     return add_glance(page)
 
 
 def refresh_base(page):
