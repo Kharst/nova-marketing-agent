@@ -38,5 +38,14 @@
     "status": "published",
     "published": "2026-12-20T00:48+02:00",
     "mins": 3
+  },
+  {
+    "slug": "100kw-threshold-registration-solar-south-africa",
+    "title": "How the 100 kW Threshold Determines Registration with NERSA",
+    "excerpt": "The 100 kW line decides whether a grid‑connected solar project registers with its distributor or directly with NERSA.",
+    "date": "2026-12-20",
+    "topic_key": "ci-nersa-registration",
+    "status": "queued",
+    "segment": "ci"
   }
 ]
