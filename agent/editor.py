@@ -82,8 +82,10 @@ def never_hits(text):
         if not rx:
             continue
         try:
-            if re.search(rx, text, re.I | re.S):
-                hits.append("never-say list: " + desc)
+            m = re.search(rx, text, re.I | re.S)
+            if m:
+                snip = " ".join(text[max(0, m.start() - 70):m.end() + 70].split())
+                hits.append("never-say list: " + desc + " Delete or rewrite the sentence containing: '" + snip + "'")
         except re.error:
             log("bad pattern in verified_facts.md:", rx)
     return hits
