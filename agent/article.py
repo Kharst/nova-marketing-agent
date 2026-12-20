@@ -175,7 +175,7 @@ Article rules:
 - slug: lowercase words joined by hyphens, at most 60 characters.
 - meta_description: 120 to 158 characters. excerpt: at most 180 characters.
 - faq: exactly 3 questions an installer might type into Google, each answer 1 to 3 sentences, taken from
-  the article or sources. Word the questions without "I", "my" or "me" (for example "What DC/AC ratio
+  the article or sources. Never put an example number or capacity in a question or answer (say "a small system", not a figure). Word the questions without "I", "my" or "me" (for example "What DC/AC ratio
   should installers aim for?").
 - closing: one or two sentences inviting the reader to see how Solar Intelligence handles this.
 - You are given verified_facts. Never state what a law, regulator or standard requires, defines or allows,
@@ -543,7 +543,7 @@ def voice_hits(text):
         before = text[max(0, m.start() - 12):m.start()].lower()
         if re.search(r"(phase|part|type|class|category|schedule|annexure|tier|stage|group|level|table|chapter|item|appendix|volume)\s$", before):
             continue
-        if text[m.end():m.end() + 1] == "-" or text[max(0, m.start() - 1):m.start()] == "-":
+        if text[m.end():m.end() + 1] == "-" or text[max(0, m.start() - 1):m.start()] in ("-", "&"):
             continue
         out.append("'" + text[max(0, m.start() - 25):m.end() + 25].replace("\n", " ").strip() + "'")
     for m in re.finditer(r"\b(?:me|my|myself|mine)\b", text, re.I):
