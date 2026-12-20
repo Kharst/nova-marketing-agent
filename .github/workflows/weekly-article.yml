@@ -42,7 +42,7 @@ jobs:
       - name: Write the article
         if: steps.gate.outputs.waiting == '0'
         run: |
-          pip install requests
+          pip install requests pypdf
           python agent/article.py generate
 
       - name: Open the approval pull request
