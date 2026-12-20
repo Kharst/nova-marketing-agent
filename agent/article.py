@@ -146,6 +146,9 @@ material in the user message plus the product facts in the brief.
 
 Article rules:
 - Total length 700 to 950 words (not shorter than 650). Short paragraphs, at most 70 words each. 4 or 5 sections.
+- Stay on the article_angle. Do not write about equipment standards, NRS 097-2-1, DC/AC ratios, inverters, or
+  what makes a system "compliant" or "meets" a standard, even if a source mentions them. Keep the title under
+  60 characters.
 - Plain-spoken, useful, no hype. Teach first. Mention Solar Intelligence at most once, only where it
   genuinely fits, as a tool that helps. Never mention prices, plans, trials or discounts.
 - The source material is a research pack: passages from official bodies (regulators, government, utilities,
@@ -582,7 +585,7 @@ def validate(a, corpus, stand, used_slugs):
     if a["slug"] in used_slugs:
         errs.append("slug already used; choose a different one")
     if len(a["title"]) > 70:
-        errs.append("title max 65 characters")
+        errs.append(f"the title is {len(a['title'])} characters and must be 65 or fewer. Write a shorter title, not a trimmed copy of: {a['title']}")
     if not 120 <= len(a["meta_description"]) <= 160:
         errs.append("meta_description must be 120 to 158 characters")
     if len(a["excerpt"]) > 180:
@@ -1002,10 +1005,15 @@ def _pick_topic_old(items):
 PACK = {}
 
 
-def brand_for_article(brand):
+def brand_for_article(brand, topic=None):
     """The social-post sections of the brief are not needed for an article and cost prompt space."""
     parts = re.split(r"(?m)^(?=## )", brand)
-    return "".join(p for p in parts if not re.match(r"## (Content types|Event rules|Format|Founder story)", p))
+    out = "".join(p for p in parts if not re.match(r"## (Content types|Event rules|Format|Founder story)", p))
+    seg = (topic or {}).get("seg")
+    drop = {"ci": "### Residential and small commercial", "resi": "### C&I solar EPCs"}.get(seg)
+    if drop:   # a C&I article does not need the residential product list, and the other way round
+        out = re.sub(r"(?ms)^" + re.escape(drop) + r".*?(?=^### |^## |\Z)", "", out)
+    return out
 
 
 def trimmed_ledger(topic):
@@ -1102,7 +1110,7 @@ def generate():
     corpus = (brand + source_text + json.dumps(base.events()) + stand
               + f" {TODAY.year} {TODAY.year + 1}")
     used = {i["slug"] for i in items}
-    first = [{"role": "system", "content": brand_for_article(brand) + SCHEMA},
+    first = [{"role": "system", "content": brand_for_article(brand, topic) + SCHEMA},
              {"role": "user", "content": json.dumps(ctx, ensure_ascii=False)}]
     msgs = first
     problems = []
