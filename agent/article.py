@@ -441,6 +441,22 @@ def tidy(s):
     return s
 
 
+def shorten_title(t, limit=65):
+    """Titles over the limit are cut in code; the model cannot count characters."""
+    t = " ".join(str(t).split())
+    if len(t) <= limit:
+        return t
+    for sep in (": ", " \u2014 ", " - ", " | ", ", "):
+        head = t.split(sep)[0]
+        if sep in t and 25 <= len(head) <= limit:
+            return head.rstrip(" .,:;-")
+    cut = t[:limit + 1].rsplit(" ", 1)[0]
+    words = cut.split()
+    while len(words) > 3 and words[-1].lower() in {"a", "an", "the", "of", "for", "to", "and", "or", "with", "in", "on", "at", "by", "is", "are"}:
+        words.pop()
+    return " ".join(words).rstrip(" .,:;-")
+
+
 def normalise(a):
     """The model cannot count characters reliably, so fix lengths in code."""
     for k in ("intro", "closing"):
@@ -461,7 +477,7 @@ def normalise(a):
             if sep in t and len(t.split(sep)[0]) >= 25:
                 t = t.split(sep)[0]
                 break
-    a["title"] = t.rstrip(" .,:;-")      # if still over 70, validation sends it back for a shorter one
+    a["title"] = t.rstrip(" .,:;-")           a["title"] = shorten_title(a["title"])
     meta = " ".join(a["meta_description"].split())
     if len(meta) < 120:
         meta = " ".join((meta + " " + a["excerpt"]).split())
@@ -613,7 +629,8 @@ def validate(a, corpus, stand, used_slugs):
         if plain.isdigit() and int(plain) <= 31:
             continue
         if n not in corpus and plain not in corpus:
-            errs.append(f"number '{n}' is not in the sources; remove it")
+            ctx_s = next((s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if n in s), "")
+            errs.append(f"number '{n}' is not in the sources; delete the number or this sentence: '{ctx_s[:160]}'")
     return errs
 
 
@@ -1025,7 +1042,10 @@ def trimmed_ledger(topic):
         ver = [v for v in ver if not re.search(r"City of (Cape Town|Ekurhuleni)", v)]
     words = set(re.findall(r"[a-z0-9]{4,}", (topic.get("angle", "") + " " + " ".join(topic.get("keywords", []))).lower()))
     ranked = sorted(ver, key=lambda v: -len(words & set(re.findall(r"[a-z0-9]{4,}", v.lower()))))
-    return dict(led, verified=ranked[:10])
+    never = led["never_say"]
+    if topic.get("seg") == "ci":
+        never = [n for n in never if not re.search(r"DC\s*/\s*AC|NRS 097-2-1 compliant|depth of discharge", n)]
+    return dict(led, verified=ranked[:10], never_say=never)
 
 
 def build_context(topic, items):
