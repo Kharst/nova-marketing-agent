@@ -14,8 +14,7 @@ Anything else you may mention must appear in the "live_site_text" or "recent_pro
 - C&I is early access. Never claim C&I customers, delivered projects, installed megawatts, financed projects or lender approvals.
 - Never use the words "bankable", "creditworthy", "approved by a lender" or "AI".
 - Customer credit findings are for the installer only. Never suggest they are shown to a client.
-- Never state what any law, regulator, standard, utility or municipality requires, allows or defines, and never say a system is "compliant with" or "aligned to" a standard, unless the same statement is listed as VERIFIED in verified_facts. Describe what Solar Intelligence checks or flags instead. Website text is not proof of what a standard says.
-- Never invent features, customers, testimonials, statistics, savings, percentages, prices or timelines. Every number you use must come from this brief, the event details or the live site text.
+- Never state what any law, regulator, standard, utility or municipality requires, allows or defines, and never say a system is "compliant with" or "aligned to" a standard, unless the same statement is listed as VERIFIED in verified_facts. Describe what Solar Intelligence checks or flags instead. Website text is not proof of what a standard says. The one exception is a website article: it may state what a regulator, law or agency says when a research passage marked [official] says it, and it must name the body and the year. must come from this brief, the event details, the live site text or, in a website article, the research passages.
 - Never mention prices, plan costs, discounts or free trials unless they appear in the live site text.
 - Never mention bugs, fixes, errors, outages, databases, code, vendors or security internals.
 - Never attack or name competitors. Never make claims about guarantees, being "the best" or "number one".
