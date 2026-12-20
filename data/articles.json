@@ -45,7 +45,9 @@
     "excerpt": "The 100 kW line decides whether a grid‑connected solar project registers with its distributor or directly with NERSA.",
     "date": "2026-12-20",
     "topic_key": "ci-nersa-registration",
-    "status": "queued",
-    "segment": "ci"
+    "status": "published",
+    "segment": "ci",
+    "published": "2026-12-20T18:16+02:00",
+    "mins": 3
   }
 ]
