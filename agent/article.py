@@ -517,6 +517,27 @@ def limit_name(a, keep=4):
             a[k] = walk(a[k])
 
 
+def voice_hits(text):
+    """Real first-person uses only, with a little context. Roman numerals such as 'Phase I' and the noun 'mine' are fine."""
+    out = []
+    for m in re.finditer(r"\bI(?:['\u2019](?:m|ve|d|ll))?\b", text):
+        before = text[max(0, m.start() - 12):m.start()].lower()
+        if re.search(r"(phase|part|type|class|category|schedule|annexure|tier|stage|group|level|table|chapter|item|appendix|volume)\s$", before):
+            continue
+        if text[m.end():m.end() + 1] == "-" or text[max(0, m.start() - 1):m.start()] == "-":
+            continue
+        out.append("'" + text[max(0, m.start() - 25):m.end() + 25].replace("\n", " ").strip() + "'")
+    for m in re.finditer(r"\b(?:me|my|myself|mine)\b", text, re.I):
+        word = m.group(0)
+        before = text[max(0, m.start() - 14):m.start()].lower()
+        if word.lower() == "mine" and re.search(r"\b(a|an|the|any|each|every|this|that|their|one|per|coal|gold|open-pit|platinum|chrome|iron|diamond|deep|opencast)\s$", before):
+            continue
+        if word == "ME":
+            continue
+        out.append("'" + text[max(0, m.start() - 25):m.end() + 25].replace("\n", " ").strip() + "'")
+    return out
+
+
 def validate(a, corpus, stand, used_slugs):
     errs = []
     if not isinstance(a, dict) or not a:
@@ -577,7 +598,9 @@ def validate(a, corpus, stand, used_slugs):
         errs.append("remove these words and rewrite the sentences that use them (they are not allowed): "
                     + ", ".join(f"'{h}'" for h in hits))
     if re.search(r"\bI(['’](m|ve|d|ll))?\b", text) or re.search(r"\b(me|my|myself|mine)\b", text, re.I):
-        errs.append("company voice: never use I, me or my; write as we, our or Nova Metrics")
+        vh = voice_hits(text)
+        if vh:
+            errs.append("company voice: never use I, me or my; write as we, our or Nova Metrics. Found: " + " | ".join(vh[:4]))
     if not stand and re.search(r"\bstand\b", text, re.I):
         errs.append("do not mention a stand")
     if len(re.findall(r"Solar Intelligence", text)) > 6:
