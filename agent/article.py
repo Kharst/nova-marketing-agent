@@ -22,6 +22,7 @@ import requests
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import editor  # noqa: E402
+import research  # noqa: E402
 import run as base  # noqa: E402  (shared helpers: env, log, llm, events, gather)
 
 ROOT = base.ROOT
@@ -124,6 +125,17 @@ _CI_ORDER = ["ci-load-study", "ci-qualification", "ci-yield-p50-p90", "ci-ppa-or
              "ci-lender-package", "ci-change-orders", "ci-construction-tracking", "ci-nersa-registration", "ci-section-12b"]
 TOPICS.sort(key=lambda t: _CI_ORDER.index(t["key"]) if t["key"] in _CI_ORDER else -1)
 
+# Topics, their approved outside sources and their group (C&I or residential) live in
+# agent/research_sources.json. Topics there are written first; the older ones above are the fallback.
+_cfg = research.load_config()
+RETIRED |= set(_cfg.get("retire", []))
+_cfg_topics = [dict(t, sources=t.get("sources", [])) for t in _cfg.get("topics", [])]
+_cfg_keys = {t["key"] for t in _cfg_topics}
+TOPICS = _cfg_topics + [t for t in TOPICS if t["key"] not in _cfg_keys]
+RESI_KEYS |= {t["key"] for t in _cfg_topics if t.get("seg") == "resi"}
+for _t in TOPICS:
+    _t.setdefault("seg", "resi" if _t["key"] in RESI_KEYS else "ci")
+
 SCHEMA = """
 
 THIS TASK IS A WEBSITE ARTICLE, NOT A SOCIAL POST. Ignore the Format, Content types and Event rules
@@ -134,8 +146,16 @@ material in the user message plus the product facts in the brief.
 
 Article rules:
 - Total length 700 to 950 words (not shorter than 650). Short paragraphs, at most 70 words each. 4 or 5 sections.
-- Plain-spoken, useful, no hype. Teach first. Mention Solar Intelligence at most twice, only where it
+- Plain-spoken, useful, no hype. Teach first. Mention Solar Intelligence at most once, only where it
   genuinely fits, as a tool that helps. Never mention prices, plans, trials or discounts.
+- The source material is a research pack: passages from official bodies (regulators, government, utilities,
+  intergovernmental agencies) and industry bodies, each marked [official] or [industry] with its publisher and
+  the date it was read. Write for an installer or EPC who wants the real picture: what the regulator or agency
+  said, what is happening in the country, and where it fits in Africa and the world when the sources say so.
+  The article is NOT a description of Solar Intelligence. When you state what a regulator, law or agency says,
+  name the body and the year ("NERSA said in a December 2026 note ..."). If two sources give different
+  numbers, report both and say who published each. Never use anything that is not in the pack and never write
+  a web address.
 - Every fact, figure, standard and rule must come from the source material. If a detail is not in the
   sources, leave it out. Use only numbers that appear in the sources.
 - Never mention the partner programme, partner portal, partners, commissions or internal documents.
@@ -157,7 +177,7 @@ Article rules:
 - closing: one or two sentences inviting the reader to see how Solar Intelligence handles this.
 - You are given verified_facts. Never state what a law, regulator or standard requires, defines or allows,
   and never write "compliant with" or "aligned to" a standard, unless that exact statement is listed in
-  verified_facts. Text in source_material about what a standard says is NOT verified. Describe what
+  verified_facts or in a source_material passage marked [official]. Text from our own website or from a passage marked [industry] is NOT proof of what a standard or law says: attribute it to the body that said it. Describe what
   Solar Intelligence checks or flags instead (for example "Solar Intelligence flags a ratio outside
   1.0 to 1.5" rather than "the standard requires 1.0 to 1.5").
 - If an editor note later asks you to fix a claim and you are sure it is right, keep it and add a key
@@ -752,6 +772,10 @@ def render_article(a, date, stand):
     for f in a["faq"]:
         body.append(f'<div class="qa"><h3>{esc(f["q"])}</h3><p>{esc(f["a"])}</p></div>')
     body.append("</div>")
+    if a.get("sources"):
+        body.append("<div><h2>Sources</h2><ul>" + "".join(
+            f'<li><a href="{esc(s["url"])}" rel="noopener nofollow">{esc(s["title"])}</a>, {esc(s["publisher"])}, read {esc(s["retrieved"])}</li>'
+            for s in a["sources"]) + "</ul></div>")
     cta = (f'<div class="box"><p><strong style="color:var(--white)">{esc(a["closing"])}</strong></p>'
            f'<a class="btn btn-solid" href="mailto:sales@novametricsgroup.com?subject=C%26I%20walkthrough">Request a walkthrough</a>'
            f'<a class="btn" href="{site_url()}/products">See the platform</a></div>')
@@ -810,7 +834,9 @@ TAGS = {"system-sizing": ("Sizing", 0), "proposal-numbers": ("Proposals", 1), "p
         "compliance": ("Compliance", 2), "site-visit": ("Site visits", 3), "closing-the-job": ("Sales", 4),
         "battery-backup": ("Batteries", 0), "commercial-solar-12b": ("Commercial", 3),         "sseg-cape-town": ("Municipalities", 2), "sseg-ekurhuleni": ("Municipalities", 2),
         "ci-nersa-registration": ("Registration", 2), "ci-section-12b": ("Tax", 0), "ci-load-study": ("Load study", 1),
-        "ci-offtaker-credit": ("Risk", 4), "ci-change-orders": ("Construction", 3)}
+        "ci-offtaker-credit": ("Risk", 4), "ci-change-orders": ("Construction", 3),
+        "ci-wheeling-market": ("Market", 1), "ci-pricing-policy": ("Tariffs", 4), "ci-africa-solar-market": ("Africa", 3),
+        "resi-sseg-register": ("Registration", 2), "resi-net-billing": ("Tariffs", 4), "resi-africa-growth": ("Africa", 3)}
 COLOURS = [("#D4AF37", "212,175,55"), ("#5AA9FF", "90,169,255"), ("#3DD6A8", "61,214,168"), ("#FF9F5A", "255,159,90"), ("#A98BFF", "169,139,255")]   # one accent: gold
 DECOR = '<div class="glow"></div><div class="read-progress" id="rp"></div>'
 PROGRESS_JS = ("<script>(function(){var b=document.getElementById('rp');if(!b)return;function f(){var h=document.documentElement,"
@@ -950,9 +976,30 @@ def _pick_topic_old(items):
     return None
 
 
+PACK = {}
+
+
+def brand_for_article(brand):
+    """The social-post sections of the brief are not needed for an article and cost prompt space."""
+    parts = re.split(r"(?m)^(?=## )", brand)
+    return "".join(p for p in parts if not re.match(r"## (Content types|Event rules|Format|Founder story)", p))
+
+
+def trimmed_ledger(topic):
+    """The full ledger still checks every claim; the writer is shown the lines closest to the topic."""
+    led = editor.ledger_lines()
+    topic = topic or {}
+    ver = led["verified"]
+    if topic.get("seg") == "ci":
+        ver = [v for v in ver if not re.search(r"City of (Cape Town|Ekurhuleni)", v)]
+    words = set(re.findall(r"[a-z0-9]{4,}", (topic.get("angle", "") + " " + " ".join(topic.get("keywords", []))).lower()))
+    ranked = sorted(ver, key=lambda v: -len(words & set(re.findall(r"[a-z0-9]{4,}", v.lower()))))
+    return dict(led, verified=ranked[:10])
+
+
 def build_context(topic, items):
     recent_social = [h["topic"] for h in base.load_history()[-12:]]
-    ctx = {"today": TODAY.isoformat(), "verified_facts": editor.ledger_lines(),
+    ctx = {"today": TODAY.isoformat(), "verified_facts": trimmed_ledger(topic),
            "already_written_articles": [{"title": i["title"], "slug": i["slug"]} for i in items]}
     texts = []
     if topic:
@@ -960,6 +1007,12 @@ def build_context(topic, items):
         ctx["audience"] = ("South African commercial and industrial solar EPCs and developers"
                            if topic.get("seg") == "ci"
                            else "South African residential and small commercial solar installers")
+        if topic.get("urls"):
+            pack = research.build_pack(topic, search_fn=editor.search)
+            PACK.clear()
+            PACK.update(pack)
+            ctx["source_material"] = {s["label"]: s["text"] for s in pack["sources"]}
+            texts.append(pack["editor_text"])
         for path in topic["sources"]:
             if path.startswith("agent/sources/"):
                 t = clean_source((ROOT / path).read_text())
@@ -994,6 +1047,9 @@ def pr_body(a, topic_label, wc, open_claims=None, claims=None, pushback=None, no
                   "list, the product facts or an official source.", ""]
     if a["review_notes"]:
         lines += ["### Please double-check these points", ""] + [f"- {n}" for n in a["review_notes"]] + [""]
+    if a.get("sources"):
+        lines += ["### Sources used (click to check before you merge)", ""] + [
+            f"- [{s['title']}]({s['url']}), {s['publisher']}, read {s['retrieved']}" for s in a["sources"]] + [""]
     lines += ["---", "", f"> {a['meta_description']}", "", a["intro"], ""]
     for s in a["sections"]:
         lines += [f"### {s['heading']}", ""] + [p + "\n" for p in s["paragraphs"]]
@@ -1010,11 +1066,20 @@ def generate():
     topic = pick_topic(items)
     stand = env("STAND_NO")
     brand = (AGENT / "brand.md").read_text()
-    ctx, source_text = build_context(topic, items)
+    for _try in range(6):
+        try:
+            ctx, source_text = build_context(topic, items)
+            break
+        except research.NotEnoughSources as e:
+            log(str(e), "- trying the next topic")
+            RETIRED.add(topic["key"])
+            topic = pick_topic(items)
+    else:
+        sys.exit("None of the topics had enough readable approved sources this week; nothing was written.")
     corpus = (brand + source_text + json.dumps(base.events()) + stand
               + f" {TODAY.year} {TODAY.year + 1}")
     used = {i["slug"] for i in items}
-    first = [{"role": "system", "content": brand + SCHEMA},
+    first = [{"role": "system", "content": brand_for_article(brand) + SCHEMA},
              {"role": "user", "content": json.dumps(ctx, ensure_ascii=False)}]
     msgs = first
     problems = []
@@ -1036,7 +1101,8 @@ def generate():
                              + ". Write a new article that avoids every one of them. Return the full JSON."}]
             continue
         reviews += 1
-        rev = editor.review(text, source_text, a.get("pushback"), kind="article")
+        rev = editor.review(text, source_text, a.get("pushback"), kind="article", official=PACK.get("official_text", ""),
+                         industry=PACK.get("industry_text", ""))
         if rev["unavailable"]:
             note = "The editor could not be reached, so the claims in this article were NOT checked."
             open_claims = []
@@ -1052,6 +1118,7 @@ def generate():
     else:
         sys.exit("The agent could not produce a compliant article this week: " + "; ".join(errs))
 
+    a["sources"] = PACK.get("public", [])
     QUEUE.mkdir(exist_ok=True)
     (QUEUE / f"{a['slug']}.html").write_text(render_article(a, TODAY, stand))
     key = topic["key"] if topic else "fresh-" + TODAY.isoformat()
