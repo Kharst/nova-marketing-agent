@@ -477,7 +477,7 @@ def normalise(a):
             if sep in t and len(t.split(sep)[0]) >= 25:
                 t = t.split(sep)[0]
                 break
-    a["title"] = t.rstrip(" .,:;-")           a["title"] = shorten_title(a["title"])
+    a["title"] = t.rstrip(" .,:;-")           ; a["title"] = shorten_title(a["title"])
     meta = " ".join(a["meta_description"].split())
     if len(meta) < 120:
         meta = " ".join((meta + " " + a["excerpt"]).split())
