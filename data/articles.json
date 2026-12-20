@@ -38,5 +38,14 @@
     "status": "published",
     "published": "2026-12-20T00:48+02:00",
     "mins": 3
+  },
+  {
+    "slug": "100kw-threshold-solar-registration-sa",
+    "title": "How the 100 kW Threshold Determines Registration",
+    "excerpt": "The 100 kW limit separates distributor registration from NERSA registration for embedded generation. This guide explains the rule, its legal basis, and practical steps for EPCs.",
+    "date": "2026-12-20",
+    "topic_key": "ci-nersa-registration",
+    "status": "queued",
+    "segment": "ci"
   }
 ]
