@@ -22,7 +22,6 @@ import requests
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import editor  # noqa: E402
-import research  # noqa: E402
 import run as base  # noqa: E402  (shared helpers: env, log, llm, events, gather)
 
 ROOT = base.ROOT
@@ -100,6 +99,12 @@ TOPICS += [
      "sources": ["agent/sources/ci-change-orders.md"]},
 ]
 TOPICS += [
+    {"key": "ci-software-checklist",
+     "angle": "What to ask before choosing software for a South African C&I solar EPC: a neutral checklist from load profile and yield to finance, the funder's file, contracts, delivery and operation, including what the software does not do",
+     "sources": ["agent/sources/ci-software-checklist.md"]},
+    {"key": "ci-interval-data",
+     "angle": "Why interval meter data matters when sizing a C&I solar system: the difference between how much energy a site uses and when, and what a load study does with it",
+     "sources": ["agent/sources/ci-interval-data.md"]},
     {"key": "ci-qualification",
      "angle": "Qualifying a C&I site and customer before the design work starts: the roof, lease tenure, access and structural load, and a clear pass, flag or fail on record",
      "sources": ["agent/sources/ci-qualification.md"]},
@@ -121,20 +126,10 @@ for _t in TOPICS:
 
 # Order of the C&I articles: product and process topics first, rule-based topics (NERSA, section 12B) last,
 # so the first articles describe what an EPC does and what the platform organises, not what a regulator says.
-_CI_ORDER = ["ci-load-study", "ci-qualification", "ci-yield-p50-p90", "ci-ppa-or-purchase", "ci-offtaker-credit",
-             "ci-lender-package", "ci-change-orders", "ci-construction-tracking", "ci-nersa-registration", "ci-section-12b"]
+_CI_ORDER = ["ci-software-checklist", "ci-load-study", "ci-interval-data", "ci-yield-p50-p90", "ci-ppa-or-purchase",
+             "ci-qualification", "ci-offtaker-credit", "ci-lender-package", "ci-change-orders",
+             "ci-construction-tracking", "ci-nersa-registration", "ci-section-12b"]
 TOPICS.sort(key=lambda t: _CI_ORDER.index(t["key"]) if t["key"] in _CI_ORDER else -1)
-
-# Topics, their approved outside sources and their group (C&I or residential) live in
-# agent/research_sources.json. Topics there are written first; the older ones above are the fallback.
-_cfg = research.load_config()
-RETIRED |= set(_cfg.get("retire", []))
-_cfg_topics = [dict(t, sources=t.get("sources", [])) for t in _cfg.get("topics", [])]
-_cfg_keys = {t["key"] for t in _cfg_topics}
-TOPICS = _cfg_topics + [t for t in TOPICS if t["key"] not in _cfg_keys]
-RESI_KEYS |= {t["key"] for t in _cfg_topics if t.get("seg") == "resi"}
-for _t in TOPICS:
-    _t.setdefault("seg", "resi" if _t["key"] in RESI_KEYS else "ci")
 
 SCHEMA = """
 
@@ -146,19 +141,8 @@ material in the user message plus the product facts in the brief.
 
 Article rules:
 - Total length 700 to 950 words (not shorter than 650). Short paragraphs, at most 70 words each. 4 or 5 sections.
-- Stay on the article_angle. Do not write about equipment standards, NRS 097-2-1, DC/AC ratios, inverters, or
-  what makes a system "compliant" or "meets" a standard, even if a source mentions them. Keep the title under
-  60 characters.
-- Plain-spoken, useful, no hype. Teach first. Mention Solar Intelligence at most once, only where it
+- Plain-spoken, useful, no hype. Teach first. Mention Solar Intelligence at most twice, only where it
   genuinely fits, as a tool that helps. Never mention prices, plans, trials or discounts.
-- The source material is a research pack: passages from official bodies (regulators, government, utilities,
-  intergovernmental agencies) and industry bodies, each marked [official] or [industry] with its publisher and
-  the date it was read. Write for an installer or EPC who wants the real picture: what the regulator or agency
-  said, what is happening in the country, and where it fits in Africa and the world when the sources say so.
-  The article is NOT a description of Solar Intelligence. When you state what a regulator, law or agency says,
-  name the body and the year ("NERSA said in a December 2026 note ..."). If two sources give different
-  numbers, report both and say who published each. Never use anything that is not in the pack and never write
-  a web address.
 - Every fact, figure, standard and rule must come from the source material. If a detail is not in the
   sources, leave it out. Use only numbers that appear in the sources.
 - Never mention the partner programme, partner portal, partners, commissions or internal documents.
@@ -175,12 +159,12 @@ Article rules:
 - slug: lowercase words joined by hyphens, at most 60 characters.
 - meta_description: 120 to 158 characters. excerpt: at most 180 characters.
 - faq: exactly 3 questions an installer might type into Google, each answer 1 to 3 sentences, taken from
-  the article or sources. Never put an example number or capacity in a question or answer (say "a small system", not a figure). Word the questions without "I", "my" or "me" (for example "What DC/AC ratio
+  the article or sources. Word the questions without "I", "my" or "me" (for example "What DC/AC ratio
   should installers aim for?").
 - closing: one or two sentences inviting the reader to see how Solar Intelligence handles this.
 - You are given verified_facts. Never state what a law, regulator or standard requires, defines or allows,
   and never write "compliant with" or "aligned to" a standard, unless that exact statement is listed in
-  verified_facts or in a source_material passage marked [official]. Text from our own website or from a passage marked [industry] is NOT proof of what a standard or law says: attribute it to the body that said it. Describe what
+  verified_facts. Text in source_material about what a standard says is NOT verified. Describe what
   Solar Intelligence checks or flags instead (for example "Solar Intelligence flags a ratio outside
   1.0 to 1.5" rather than "the standard requires 1.0 to 1.5").
 - If an editor note later asks you to fix a claim and you are sure it is right, keep it and add a key
@@ -197,7 +181,7 @@ Return ONLY a JSON object with exactly these keys:
 BANNED = re.compile(
     r"guarantee|number one|#1\b|best-in-class|bankable|creditworth|approved by (a|the) lender|\bAI\b|revolutionary|game.?changer|supabase|\bRLS\b|"
     r"edge function|api key|our (customers|clients)|customers say|clients (tell|told) us|testimonial|"
-    r"case study|compliance records?|(stay|stays|staying|remain|remains|keep|keeps)\s+(you\s+|your\s+\w+\s+|them\s+)?compliant|\bpartner(s|ship)?\b|\bcommissions?\b|free trial|\bdiscounts?\b(?! rate| future| cash| the| each| them| these| those| expected)|per month|/month|"
+    r"case study|surge\s?pv|pvsyst|opensolar|aurora\s+solar|helioscope|energyon|arka\s?360|pv\*sol|solarvis|suryahub|\benact\b|compliance records?|(stay|stays|staying|remain|remains|keep|keeps)\s+(you\s+|your\s+\w+\s+|them\s+)?compliant|\bpartner(s|ship)?\b|\bcommissions?\b|free trial|\bdiscounts?\b(?! rate| future| cash| the| each| them| these| those| expected)|per month|/month|"
     r"(?-i:\bR\s?\d)", re.I)
 
 
@@ -441,22 +425,6 @@ def tidy(s):
     return s
 
 
-def shorten_title(t, limit=65):
-    """Titles over the limit are cut in code; the model cannot count characters."""
-    t = " ".join(str(t).split())
-    if len(t) <= limit:
-        return t
-    for sep in (": ", " \u2014 ", " - ", " | ", ", "):
-        head = t.split(sep)[0]
-        if sep in t and 25 <= len(head) <= limit:
-            return head.rstrip(" .,:;-")
-    cut = t[:limit + 1].rsplit(" ", 1)[0]
-    words = cut.split()
-    while len(words) > 3 and words[-1].lower() in {"a", "an", "the", "of", "for", "to", "and", "or", "with", "in", "on", "at", "by", "is", "are"}:
-        words.pop()
-    return " ".join(words).rstrip(" .,:;-")
-
-
 def normalise(a):
     """The model cannot count characters reliably, so fix lengths in code."""
     for k in ("intro", "closing"):
@@ -477,7 +445,7 @@ def normalise(a):
             if sep in t and len(t.split(sep)[0]) >= 25:
                 t = t.split(sep)[0]
                 break
-    a["title"] = t.rstrip(" .,:;-")           ; a["title"] = shorten_title(a["title"])
+    a["title"] = t.rstrip(" .,:;-")      # if still over 70, validation sends it back for a shorter one
     meta = " ".join(a["meta_description"].split())
     if len(meta) < 120:
         meta = " ".join((meta + " " + a["excerpt"]).split())
@@ -536,27 +504,6 @@ def limit_name(a, keep=4):
             a[k] = walk(a[k])
 
 
-def voice_hits(text):
-    """Real first-person uses only, with a little context. Roman numerals such as 'Phase I' and the noun 'mine' are fine."""
-    out = []
-    for m in re.finditer(r"\bI(?:['\u2019](?:m|ve|d|ll))?\b", text):
-        before = text[max(0, m.start() - 12):m.start()].lower()
-        if re.search(r"(phase|part|type|class|category|schedule|annexure|tier|stage|group|level|table|chapter|item|appendix|volume)\s$", before):
-            continue
-        if text[m.end():m.end() + 1] == "-" or text[max(0, m.start() - 1):m.start()] in ("-", "&"):
-            continue
-        out.append("'" + text[max(0, m.start() - 25):m.end() + 25].replace("\n", " ").strip() + "'")
-    for m in re.finditer(r"\b(?:me|my|myself|mine)\b", text, re.I):
-        word = m.group(0)
-        before = text[max(0, m.start() - 14):m.start()].lower()
-        if word.lower() == "mine" and re.search(r"\b(a|an|the|any|each|every|this|that|their|one|per|coal|gold|open-pit|platinum|chrome|iron|diamond|deep|opencast)\s$", before):
-            continue
-        if word == "ME":
-            continue
-        out.append("'" + text[max(0, m.start() - 25):m.end() + 25].replace("\n", " ").strip() + "'")
-    return out
-
-
 def validate(a, corpus, stand, used_slugs):
     errs = []
     if not isinstance(a, dict) or not a:
@@ -601,7 +548,7 @@ def validate(a, corpus, stand, used_slugs):
     if a["slug"] in used_slugs:
         errs.append("slug already used; choose a different one")
     if len(a["title"]) > 70:
-        errs.append(f"the title is {len(a['title'])} characters and must be 65 or fewer. Write a shorter title, not a trimmed copy of: {a['title']}")
+        errs.append("title max 65 characters")
     if not 120 <= len(a["meta_description"]) <= 160:
         errs.append("meta_description must be 120 to 158 characters")
     if len(a["excerpt"]) > 180:
@@ -617,9 +564,7 @@ def validate(a, corpus, stand, used_slugs):
         errs.append("remove these words and rewrite the sentences that use them (they are not allowed): "
                     + ", ".join(f"'{h}'" for h in hits))
     if re.search(r"\bI(['’](m|ve|d|ll))?\b", text) or re.search(r"\b(me|my|myself|mine)\b", text, re.I):
-        vh = voice_hits(text)
-        if vh:
-            errs.append("company voice: never use I, me or my; write as we, our or Nova Metrics. Found: " + " | ".join(vh[:4]))
+        errs.append("company voice: never use I, me or my; write as we, our or Nova Metrics")
     if not stand and re.search(r"\bstand\b", text, re.I):
         errs.append("do not mention a stand")
     if len(re.findall(r"Solar Intelligence", text)) > 6:
@@ -629,8 +574,7 @@ def validate(a, corpus, stand, used_slugs):
         if plain.isdigit() and int(plain) <= 31:
             continue
         if n not in corpus and plain not in corpus:
-            ctx_s = next((s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if n in s), "")
-            errs.append(f"number '{n}' is not in the sources; delete the number or this sentence: '{ctx_s[:160]}'")
+            errs.append(f"number '{n}' is not in the sources; remove it")
     return errs
 
 
@@ -815,10 +759,6 @@ def render_article(a, date, stand):
     for f in a["faq"]:
         body.append(f'<div class="qa"><h3>{esc(f["q"])}</h3><p>{esc(f["a"])}</p></div>')
     body.append("</div>")
-    if a.get("sources"):
-        body.append("<div><h2>Sources</h2><ul>" + "".join(
-            f'<li><a href="{esc(s["url"])}" rel="noopener nofollow">{esc(s["title"])}</a>, {esc(s["publisher"])}, read {esc(s["retrieved"])}</li>'
-            for s in a["sources"]) + "</ul></div>")
     cta = (f'<div class="box"><p><strong style="color:var(--white)">{esc(a["closing"])}</strong></p>'
            f'<a class="btn btn-solid" href="mailto:sales@novametricsgroup.com?subject=C%26I%20walkthrough">Request a walkthrough</a>'
            f'<a class="btn" href="{site_url()}/products">See the platform</a></div>')
@@ -877,9 +817,7 @@ TAGS = {"system-sizing": ("Sizing", 0), "proposal-numbers": ("Proposals", 1), "p
         "compliance": ("Compliance", 2), "site-visit": ("Site visits", 3), "closing-the-job": ("Sales", 4),
         "battery-backup": ("Batteries", 0), "commercial-solar-12b": ("Commercial", 3),         "sseg-cape-town": ("Municipalities", 2), "sseg-ekurhuleni": ("Municipalities", 2),
         "ci-nersa-registration": ("Registration", 2), "ci-section-12b": ("Tax", 0), "ci-load-study": ("Load study", 1),
-        "ci-offtaker-credit": ("Risk", 4), "ci-change-orders": ("Construction", 3),
-        "ci-wheeling-market": ("Market", 1), "ci-pricing-policy": ("Tariffs", 4), "ci-africa-solar-market": ("Africa", 3),
-        "resi-sseg-register": ("Registration", 2), "resi-net-billing": ("Tariffs", 4), "resi-africa-growth": ("Africa", 3)}
+        "ci-offtaker-credit": ("Risk", 4), "ci-change-orders": ("Construction", 3)}
 COLOURS = [("#D4AF37", "212,175,55"), ("#5AA9FF", "90,169,255"), ("#3DD6A8", "61,214,168"), ("#FF9F5A", "255,159,90"), ("#A98BFF", "169,139,255")]   # one accent: gold
 DECOR = '<div class="glow"></div><div class="read-progress" id="rp"></div>'
 PROGRESS_JS = ("<script>(function(){var b=document.getElementById('rp');if(!b)return;function f(){var h=document.documentElement,"
@@ -1019,38 +957,9 @@ def _pick_topic_old(items):
     return None
 
 
-PACK = {}
-
-
-def brand_for_article(brand, topic=None):
-    """The social-post sections of the brief are not needed for an article and cost prompt space."""
-    parts = re.split(r"(?m)^(?=## )", brand)
-    out = "".join(p for p in parts if not re.match(r"## (Content types|Event rules|Format|Founder story)", p))
-    seg = (topic or {}).get("seg")
-    drop = {"ci": "### Residential and small commercial", "resi": "### C&I solar EPCs"}.get(seg)
-    if drop:   # a C&I article does not need the residential product list, and the other way round
-        out = re.sub(r"(?ms)^" + re.escape(drop) + r".*?(?=^### |^## |\Z)", "", out)
-    return out
-
-
-def trimmed_ledger(topic):
-    """The full ledger still checks every claim; the writer is shown the lines closest to the topic."""
-    led = editor.ledger_lines()
-    topic = topic or {}
-    ver = led["verified"]
-    if topic.get("seg") == "ci":
-        ver = [v for v in ver if not re.search(r"City of (Cape Town|Ekurhuleni)", v)]
-    words = set(re.findall(r"[a-z0-9]{4,}", (topic.get("angle", "") + " " + " ".join(topic.get("keywords", []))).lower()))
-    ranked = sorted(ver, key=lambda v: -len(words & set(re.findall(r"[a-z0-9]{4,}", v.lower()))))
-    never = led["never_say"]
-    if topic.get("seg") == "ci":
-        never = [n for n in never if not re.search(r"DC\s*/\s*AC|NRS 097-2-1 compliant|depth of discharge", n)]
-    return dict(led, verified=ranked[:10], never_say=never)
-
-
 def build_context(topic, items):
     recent_social = [h["topic"] for h in base.load_history()[-12:]]
-    ctx = {"today": TODAY.isoformat(), "verified_facts": trimmed_ledger(topic),
+    ctx = {"today": TODAY.isoformat(), "verified_facts": editor.ledger_lines(),
            "already_written_articles": [{"title": i["title"], "slug": i["slug"]} for i in items]}
     texts = []
     if topic:
@@ -1058,12 +967,6 @@ def build_context(topic, items):
         ctx["audience"] = ("South African commercial and industrial solar EPCs and developers"
                            if topic.get("seg") == "ci"
                            else "South African residential and small commercial solar installers")
-        if topic.get("urls"):
-            pack = research.build_pack(topic, search_fn=editor.search)
-            PACK.clear()
-            PACK.update(pack)
-            ctx["source_material"] = {s["label"]: s["text"] for s in pack["sources"]}
-            texts.append(pack["editor_text"])
         for path in topic["sources"]:
             if path.startswith("agent/sources/"):
                 t = clean_source((ROOT / path).read_text())
@@ -1098,9 +1001,6 @@ def pr_body(a, topic_label, wc, open_claims=None, claims=None, pushback=None, no
                   "list, the product facts or an official source.", ""]
     if a["review_notes"]:
         lines += ["### Please double-check these points", ""] + [f"- {n}" for n in a["review_notes"]] + [""]
-    if a.get("sources"):
-        lines += ["### Sources used (click to check before you merge)", ""] + [
-            f"- [{s['title']}]({s['url']}), {s['publisher']}, read {s['retrieved']}" for s in a["sources"]] + [""]
     lines += ["---", "", f"> {a['meta_description']}", "", a["intro"], ""]
     for s in a["sections"]:
         lines += [f"### {s['heading']}", ""] + [p + "\n" for p in s["paragraphs"]]
@@ -1117,20 +1017,11 @@ def generate():
     topic = pick_topic(items)
     stand = env("STAND_NO")
     brand = (AGENT / "brand.md").read_text()
-    for _try in range(6):
-        try:
-            ctx, source_text = build_context(topic, items)
-            break
-        except research.NotEnoughSources as e:
-            log(str(e), "- trying the next topic")
-            RETIRED.add(topic["key"])
-            topic = pick_topic(items)
-    else:
-        sys.exit("None of the topics had enough readable approved sources this week; nothing was written.")
+    ctx, source_text = build_context(topic, items)
     corpus = (brand + source_text + json.dumps(base.events()) + stand
               + f" {TODAY.year} {TODAY.year + 1}")
     used = {i["slug"] for i in items}
-    first = [{"role": "system", "content": brand_for_article(brand, topic) + SCHEMA},
+    first = [{"role": "system", "content": brand + SCHEMA},
              {"role": "user", "content": json.dumps(ctx, ensure_ascii=False)}]
     msgs = first
     problems = []
@@ -1152,8 +1043,7 @@ def generate():
                              + ". Write a new article that avoids every one of them. Return the full JSON."}]
             continue
         reviews += 1
-        rev = editor.review(text, source_text, a.get("pushback"), kind="article", official=PACK.get("official_text", ""),
-                         industry=PACK.get("industry_text", ""))
+        rev = editor.review(text, source_text, a.get("pushback"), kind="article")
         if rev["unavailable"]:
             note = "The editor could not be reached, so the claims in this article were NOT checked."
             open_claims = []
@@ -1169,7 +1059,6 @@ def generate():
     else:
         sys.exit("The agent could not produce a compliant article this week: " + "; ".join(errs))
 
-    a["sources"] = PACK.get("public", [])
     QUEUE.mkdir(exist_ok=True)
     (QUEUE / f"{a['slug']}.html").write_text(render_article(a, TODAY, stand))
     key = topic["key"] if topic else "fresh-" + TODAY.isoformat()
