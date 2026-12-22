@@ -503,5 +503,13 @@
     "segment": "",
     "opening": "South Africa’s solar pipeline is reaching a new scale as several large projects have moved",
     "mode": "review"
+  },
+  {
+    "date": "2026-12-22",
+    "type": "product_demonstration",
+    "topic": "Hourly yield simulation with P50/P90 confidence",
+    "segment": "",
+    "opening": "We know EPCs need reliable energy numbers before they can sell a project. Solar Intelligen",
+    "mode": "review"
   }
 ]
