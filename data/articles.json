@@ -49,5 +49,14 @@
     "segment": "ci",
     "published": "2026-12-20T18:16+02:00",
     "mins": 3
+  },
+  {
+    "slug": "choosing-ci-software-checklist-epcs",
+    "title": "Choosing C&I Solar Software",
+    "excerpt": "A step‑by‑step checklist helps South African C&I solar EPCs assess software capabilities from load profiling to operation, and highlights what the tool does not cover.",
+    "date": "2026-12-23",
+    "topic_key": "ci-software-checklist",
+    "status": "queued",
+    "segment": "ci"
   }
 ]
