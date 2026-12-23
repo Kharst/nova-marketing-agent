@@ -163,7 +163,7 @@ def validate(p, corpus, stand):
     if not stand and re.search(r"\bstand\b", text, re.I):
         errs.append("no stand number was provided; do not mention a stand")
     pages = " ".join([p["linkedin"], p["facebook"], p["headline"], p["subline"]])
-    if re.search(r"\bI(['\u2019](m|ve|d|ll))?\b", pages) or re.search(r"\b(me|my|myself|mine)\b", pages, re.I):
+    if re.search(r"(?<![\w&])(?<!&\s)I(['\u2019](m|ve|d|ll))?(?![\w&])", pages) or re.search(r"\b(me|my|myself|mine)\b", pages, re.I):
         errs.append("company page voice: never write in the first person (no I, me, my); use we, our or Nova Metrics")
     if len(re.findall(r"#\w+", p["linkedin"])) > 3:
         errs.append("max 3 hashtags")
