@@ -179,7 +179,7 @@ Return ONLY a JSON object with exactly these keys:
 "bullets" may be an empty list. Use plain text only: no HTML, no markdown, no brackets."""
 
 BANNED = re.compile(
-    r"guarantee|number one|#1\b|best-in-class|bankable|creditworth|approved by (a|the) lender|\bAI\b|revolutionary|game.?changer|supabase|\bRLS\b|"
+    r"(?<!performance )guarantee|(?<=performance )guaranteed|number one|#1\b|best-in-class|bankable|creditworth|approved by (a|the) lender|\bAI\b|revolutionary|game.?changer|supabase|\bRLS\b|"
     r"edge function|api key|our (customers|clients)|customers say|clients (tell|told) us|testimonial|"
     r"case study|surge\s?pv|pvsyst|opensolar|aurora\s+solar|helioscope|energyon|arka\s?360|pv\*sol|solarvis|suryahub|\benact\b|compliance records?|(stay|stays|staying|remain|remains|keep|keeps)\s+(you\s+|your\s+\w+\s+|them\s+)?compliant|\bpartner(s|ship)?\b|\bcommissions?\b|free trial|\bdiscounts?\b(?! rate| future| cash| the| each| them| these| those| expected)|per month|/month|"
     r"(?-i:\bR\s?\d)", re.I)
@@ -193,6 +193,56 @@ def banned_hits(text):
         if w.lower() not in [s.lower() for s in seen]:
             seen.append(w)
     return seen[:8]
+
+
+# The "I" in C&I (or C & I) is not the first person.
+FIRST_I = re.compile(r"(?<![\w&])(?<!&\s)I(['’](m|ve|d|ll))?(?![\w&])")
+FIRST_ME = re.compile(r"\b(me|my|myself|mine)\b", re.I)
+
+
+def off_limits(s):
+    return bool(BANNED.search(s) or FIRST_I.search(s) or FIRST_ME.search(s))
+
+
+def repair(a):
+    """Rewrite only the strings that use a banned word or the first person, and keep the rest of the draft."""
+    spots = []
+
+    def walk(x):
+        pairs = x.items() if isinstance(x, dict) else enumerate(x) if isinstance(x, list) else ()
+        for k, v in list(pairs):
+            if k in ("slug", "review_notes", "pushback"):
+                continue
+            if not isinstance(v, str):
+                walk(v)
+            elif off_limits(v):
+                spots.append((x, k))
+
+    walk(a)
+    if not spots:
+        return False
+    old = {f"p{n}": box[k] for n, (box, k) in enumerate(spots)}
+    words = sorted({m.group(0) for s in old.values() for rx in (BANNED, FIRST_I, FIRST_ME) for m in rx.finditer(s)})
+    log("rewriting", len(spots), "passage(s) that use:", words)
+    try:
+        new = ask([
+            {"role": "system", "content":
+             "You edit passages for a South African software company's website. Rewrite each passage so that it "
+             "does not use any of the listed words, in any form, and is never in the first person singular. Say "
+             "what an EPC or installer does, or write as we or Nova Metrics. Keep the meaning, the facts, the "
+             "figures and about the same length. Add no new claims. Return only a JSON object with the same "
+             "keys (p0, p1 and so on), each holding its rewritten passage."},
+            {"role": "user", "content": json.dumps({"words_not_allowed": words, "passages": old},
+                                                   ensure_ascii=False)}])
+    except Exception as e:  # the draft is then rejected and written again, as before
+        log("rewrite failed:", e)
+        return False
+    new = new.get("passages", new)
+    for n, (box, k) in enumerate(spots):
+        text = new.get(f"p{n}") if isinstance(new, dict) else None
+        if isinstance(text, str) and text.strip():
+            box[k] = text.strip()
+    return True
 
 
 def clean_source(t):
@@ -563,7 +613,7 @@ def validate(a, corpus, stand, used_slugs):
     if hits:
         errs.append("remove these words and rewrite the sentences that use them (they are not allowed): "
                     + ", ".join(f"'{h}'" for h in hits))
-    if re.search(r"\bI(['’](m|ve|d|ll))?\b", text) or re.search(r"\b(me|my|myself|mine)\b", text, re.I):
+    if FIRST_I.search(text) or FIRST_ME.search(text):
         errs.append("company voice: never use I, me or my; write as we, our or Nova Metrics")
     if not stand and re.search(r"\bstand\b", text, re.I):
         errs.append("do not mention a stand")
@@ -1031,6 +1081,8 @@ def generate():
     for _ in range(8):
         a = ask(msgs)
         errs = validate(a, corpus, stand, used)
+        if any(e.startswith(("remove these words", "company voice")) for e in errs) and repair(a):
+            errs = validate(a, corpus, stand, used)
         text = "\n".join(all_text(a)) if not errs else ""
         if not errs:
             errs = editor.never_hits(text)
