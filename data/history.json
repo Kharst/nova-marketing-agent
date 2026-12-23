@@ -511,5 +511,13 @@
     "segment": "",
     "opening": "We know EPCs need reliable energy numbers before they can sell a project. Solar Intelligen",
     "mode": "review"
+  },
+  {
+    "date": "2026-12-23",
+    "type": "conversation_starter",
+    "topic": "What’s your biggest bottleneck in construction tracking?",
+    "segment": "",
+    "opening": "When you plan construction milestones, unexpected delays can ripple through the whole sche",
+    "mode": "review"
   }
 ]
