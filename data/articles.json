@@ -60,5 +60,14 @@
     "segment": "ci",
     "published": "2026-12-23T04:14+02:00",
     "mins": 4
+  },
+  {
+    "slug": "c-i-solar-design-load-data",
+    "title": "Why C&I Solar Designs Must Begin with Interval Load Data",
+    "excerpt": "Starting a C&I solar design with the client’s meter data ensures the system matches real consumption, reduces redesign risk and streamlines finance modelling.",
+    "date": "2026-12-26",
+    "topic_key": "ci-load-study",
+    "status": "queued",
+    "segment": "ci"
   }
 ]
