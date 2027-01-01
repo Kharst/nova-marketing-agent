@@ -557,5 +557,13 @@
     "segment": "",
     "opening": "When you plan construction milestones, how often do you lose track of a delay until it hit",
     "mode": "review"
+  },
+  {
+    "date": "2027-01-01",
+    "type": "founder_voice",
+    "topic": "Founder’s purpose behind Solar Intelligence",
+    "segment": "",
+    "opening": "Our founder, Reuben Siwela, built Nova Metrics because helping installers progress is in h",
+    "mode": "review"
   }
 ]
